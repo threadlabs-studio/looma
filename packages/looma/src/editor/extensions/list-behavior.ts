@@ -2,9 +2,11 @@
  * Looma list behavior extension:
  * - Enter in list/task items keeps the user in the list
  * - Backspace at start of an empty list/task item exits the list
+ * - Backspace in the empty paragraph after a list returns to the last item
  */
 
 import { Extension, type Editor } from "@tiptap/core";
+import { Selection } from "@tiptap/pm/state";
 
 function isEmptyParagraphAtStart(editor: Editor): boolean {
   const { selection } = editor.state;
@@ -41,7 +43,20 @@ export const LoomaListBehavior = Extension.create({
         if (this.editor.isActive("listItem")) {
           return this.editor.commands.liftListItem("listItem");
         }
-        return false;
+        return this.editor.commands.command(({ tr, dispatch }) => {
+          const { $from } = tr.selection;
+          if ($from.parent.type.name !== "paragraph") return false;
+          const boundary = tr.doc.resolve($from.before());
+          const previous = boundary.nodeBefore;
+          if (!previous || !["bulletList", "orderedList", "taskList"].includes(previous.type.name)) return false;
+          const endOfItem = Selection.findFrom(boundary, -1, true);
+          if (!endOfItem || endOfItem.from <= boundary.pos - previous.nodeSize) return false;
+          if (dispatch) {
+            tr.delete(boundary.pos, $from.after());
+            tr.setSelection(Selection.near(tr.doc.resolve(endOfItem.from), -1)).scrollIntoView();
+          }
+          return true;
+        });
       },
     };
   },

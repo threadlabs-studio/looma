@@ -223,12 +223,31 @@ describe("LoomaEditor node views", () => {
     editor!.commands.deleteSelection(); await flushBrowser();
     expect(updates).toHaveBeenCalledTimes(1);
   });
+  it("keeps keyboard focus in the list and returns to the previous item after removing a bullet", async () => {
+    const { host, editor } = await mountEditor("<ul><li><p>Previous item</p></li></ul>");
+    editor.commands.setTextSelection(editor.state.doc.content.size - 3);
+    editor.view.focus();
+    await userEvent.keyboard("{Enter}");
+    expect(host.querySelectorAll(".ProseMirror li")).toHaveLength(2);
+    expect(document.activeElement).toBe(editor.view.dom);
+    await userEvent.keyboard("{Backspace}");
+    expect(host.querySelectorAll(".ProseMirror li")).toHaveLength(1);
+    expect(editor.state.selection.$from.depth).toBe(1);
+    await userEvent.keyboard("{Backspace}");
+    expect(host.querySelectorAll(".ProseMirror li")).toHaveLength(1);
+    expect(editor.state.selection.$from.parentOffset).toBe("Previous item".length);
+    expect(document.activeElement).toBe(editor.view.dom);
+  });
+
   it("draws a divider with Separator, selects it on click, and disconnects it once the node is removed", async () => {
     const { host, editor } = await mountEditor("<p>Before</p><hr><p>After</p>");
     const divider = host.querySelector<HTMLElement>('.ProseMirror :is([component~="ui-separator"], [data-component~="ui-separator"], .ui-separator, [ui-separator])')!;
     expect(divider.tagName).toBe("HR");
     expect(state(divider).split(" ")).toContain("selectable");
     expect(divider.getBoundingClientRect().height).toBeGreaterThanOrEqual(24);
+    const style = getComputedStyle(divider);
+    expect(style.backgroundImage).toContain("linear-gradient");
+    expect(style.borderTopWidth).toBe("0px");
     await userEvent.click(divider);
     await vi.waitFor(() => expect(state(divider).split(" ")).toContain("selected"));
     expect(editor.state.selection).toBeInstanceOf(NodeSelection);
@@ -243,6 +262,16 @@ describe("LoomaEditor node views", () => {
     componentRegistry.update(divider, { emphasis: "normal", selectable: false });
     await flushBrowser();
     expect(state(divider)).toBe(before);
+  });
+
+  it("inserts a divider from the slash menu when typing separator", async () => {
+    const { host, editor } = await mountEditor("<p></p>");
+    editor.view.focus();
+    await userEvent.keyboard("/separator");
+    await vi.waitFor(() => expect(document.body.textContent).toContain("Horizontal rule"));
+    await userEvent.keyboard("{Enter}");
+    await vi.waitFor(() => expect(host.querySelectorAll(".ProseMirror hr")).toHaveLength(1));
+    expect(editor.getText()).not.toContain("/separator");
   });
 
   it("leaves a read-only divider unselectable", async () => {

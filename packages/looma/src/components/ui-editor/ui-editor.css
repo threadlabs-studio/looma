@@ -149,12 +149,6 @@
   font-style: italic;
 }
 
-.looma-editor .ProseMirror hr {
-  margin: var(--ui-space-6) 0;
-  border: 0;
-  border-top: var(--ui-border-width) solid var(--ui-border-default);
-}
-
 .looma-editor .ProseMirror mark {
   border-radius: var(--ui-radius-sm);
   background: var(--ui-editor-highlight-bg, var(--ui-warning-soft));

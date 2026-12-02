@@ -2,6 +2,9 @@
 
 ## Next release
 
+- Press Backspace again after removing an empty list marker to return to the end of the previous item.
+- Insert a divider by searching for “separator” in the slash menu. Editor dividers draw a single line.
+
 - Loading, empty and error messages use the standard interface text size.
 
 - Tables can keep their leading row headers visible during sideways scrolling.

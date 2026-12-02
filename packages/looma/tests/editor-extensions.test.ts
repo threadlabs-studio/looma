@@ -37,6 +37,26 @@ describe("editor extension contract", () => {
     editor.destroy();
   });
 
+  it.each(["ul", "ol"])("returns to the previous %s item after removing an empty marker", (list) => {
+    const editor = new Editor({
+      element: document.createElement("div"),
+      extensions: getDefaultEditorExtensions(),
+      content: `<${list}><li><p>Previous item</p></li><li><p></p></li></${list}>`,
+    });
+    try {
+      editor.commands.setTextSelection(editor.state.doc.content.size - 3);
+      editor.commands.keyboardShortcut("Backspace");
+      expect(editor.state.selection.$from.depth).toBe(1);
+      expect(editor.state.doc.childCount).toBe(2);
+      editor.commands.keyboardShortcut("Backspace");
+      expect(editor.state.doc.childCount).toBe(1);
+      expect(editor.state.doc.firstChild?.childCount).toBe(1);
+      const { $from } = editor.state.selection;
+      expect($from.parent.textContent).toBe("Previous item");
+      expect($from.parentOffset).toBe("Previous item".length);
+    } finally { editor.destroy(); }
+  });
+
   it("restores the empty-document prompt when the last content is deleted or undone", () => {
     const element = document.createElement("div");
     const editor = new Editor({ element, extensions: getDefaultEditorExtensions(), content: "<p></p>" });

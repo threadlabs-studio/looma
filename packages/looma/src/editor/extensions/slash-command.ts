@@ -300,7 +300,7 @@ export function getDefaultSlashCommands(
       title: "Divider",
       description: "Horizontal rule",
       icon: "minus",
-      keywords: ["divider", "hr", "rule", "line"],
+      keywords: ["divider", "separator", "seperator", "hr", "rule", "line"],
       command: ({ editor, range }) => {
         editor.chain().focus().deleteRange(range).setHorizontalRule().run();
       },

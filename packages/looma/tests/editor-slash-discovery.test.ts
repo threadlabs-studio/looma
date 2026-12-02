@@ -25,6 +25,15 @@ describe("slash discovery", () => {
     expect(new Set(commands.map(item => item.id)).size).toBe(commands.length);
   });
 
+  it("offers the divider when searching for separator", async () => {
+    let snapshot: LoomaSlashMenuSnapshot | undefined;
+    const editor = mount(getDefaultSlashCommands(), value => { snapshot = value; });
+    editor.commands.insertContent("/separator");
+    await vi.waitFor(() => expect(snapshot?.items.map(item => item.title)).toEqual(["Divider"]));
+    snapshot?.select?.(0);
+    expect(editor.state.doc.firstChild?.type.name).toBe("horizontalRule");
+  });
+
   it("omits picker commands without capabilities and unavailable custom commands without editing text", () => {
     expect(getDefaultSlashCommands().map(item => item.title)).not.toContain("Image");
     expect(getDefaultSlashCommands().map(item => item.title)).not.toContain("Link");
