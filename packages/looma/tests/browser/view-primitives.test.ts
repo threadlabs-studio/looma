@@ -95,6 +95,9 @@ describe("View primitives", () => {
     // Loading is a polite status with a spinner; an error is an alert.
     await expect.poll(() => page.locator("#loading").getAttribute("role")).toBe("status");
     await expect.poll(() => page.locator("#failed").getAttribute("role")).toBe("alert");
+    for (const selector of ["#loading", "#failed"]) {
+      await expect.poll(() => page.locator(`${selector} .message`).evaluate((element) => getComputedStyle(element).fontSize)).toBe("14px");
+    }
     await expect.poll(() => page.locator("#loading :is([component~='ui-spinner'], [data-component~='ui-spinner'], .ui-spinner, [ui-spinner]) svg .track").count()).toBe(1);
     await expect.poll(() => page.locator("#loading :is([component~='ui-spinner'], [data-component~='ui-spinner'], .ui-spinner, [ui-spinner]) svg .arc").count()).toBe(1);
     // A trail is a navigation landmark of an ordered list; the current step is marked; the first
