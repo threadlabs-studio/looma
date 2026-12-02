@@ -2,6 +2,8 @@
 
 ## Next release
 
+- Choose a combobox token by its exact value while showing its readable label in suggestions and chips.
+
 - Activate a selected combobox chip to remove it. Multiple comboboxes can opt in to clearing their selections with the Clear button.
 
 - Read wide document tables as one column of labelled fields in a narrow editor.

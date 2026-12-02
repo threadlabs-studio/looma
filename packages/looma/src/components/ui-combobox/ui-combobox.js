@@ -308,8 +308,11 @@ export function connect(host) {
   const commitQuery = (trigger) => {
     const query = String(host.state.raw).trim();
     if (!query) return;
-    const option = (host.state.rows ?? []).find((row) => row.label.trim().toLocaleLowerCase() === query.toLocaleLowerCase());
-    // Typing a label already chosen just clears the text; adding it again would duplicate the chip.
+    const enabled = (host.state.rows ?? []).filter((row) => !row.disabled);
+    const lowercaseQuery = query.toLocaleLowerCase();
+    const option = enabled.find((row) => row.label.trim().toLocaleLowerCase() === lowercaseQuery)
+      ?? enabled.find((row) => row.value === query);
+    // Choosing a token again clears the text and keeps one copy in the selection.
     if (option) { setMultiQuery("", trigger); if (!selectedSet().has(option.value)) addSelectedItem(option, trigger); }
     else if (config().allowCreate) { setMultiQuery("", trigger); createSelectedItem(query, trigger); }
   };

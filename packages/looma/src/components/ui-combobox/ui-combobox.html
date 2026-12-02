@@ -54,8 +54,9 @@
     >Optional maximum visible rows when grow is enabled. Extra selections scroll vertically inside the field. Omit it for unbounded growth; single-selection
       fields are unchanged.</prop>
     <prop name="tokenSeparators" type="list(string)"
-    >Keys that commit the typed text in multiple mode, as KeyboardEvent key values such as "," or ";". The text is added as the option whose label matches it,
-      ignoring case, or with allowCreate is reported as create-item; otherwise it stays in the input.</prop>
+    >Keys that commit the typed text in multiple mode, as KeyboardEvent key values such as "," or ";". An enabled option with a matching label is chosen first,
+      ignoring case. An enabled option with an exact value match is also accepted. With allowCreate, unmatched text is reported as create-item; otherwise it
+      stays in the input.</prop>
     <prop name="query" type="string"
     >The input's text, when the consumer controls it. Once set, the consumer owns the text: typing reports query-change, and the input returns to query unless
       query is updated to match. Leave it unset to let the combobox manage its own text, showing the chosen option's label.</prop>
