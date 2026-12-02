@@ -2,6 +2,8 @@
 
 ## Next release
 
+- Activate a selected combobox chip to remove it. Multiple comboboxes can opt in to clearing their selections with the Clear button.
+
 - Read wide document tables as one column of labelled fields in a narrow editor.
 
 - Keep desktop formatting tools off the text while a pointer selection is in progress. If the selection leaves too little room inside the editor, place the toolbar in available space beside it. The compact toolbar groups its full command set under a More formatting ellipsis.

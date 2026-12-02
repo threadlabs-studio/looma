@@ -1,4 +1,5 @@
 <link rel="component" href="../ui-badge/ui-badge.html">
+<link rel="component" href="../ui-icon/ui-icon.html">
 <link rel="component" href="../ui-tooltip/ui-tooltip.html">
 <template component="ui-combobox" module="./ui-combobox.js">
   <defs>
@@ -104,7 +105,9 @@
       list with or without it.</prop>
     <prop name="clearable" type="boolean" default="false"
     >Adds a clear button to the field that empties the input and clears the selection, reported as value-change with kind "clear". It is disabled when there is
-      nothing to clear. In multiple mode it clears only the typed text; chosen items stay.</prop>
+      nothing to clear. In multiple mode it clears the typed text, and clearSelection also clears eligible selections.</prop>
+    <prop name="clearSelection" type="boolean" default="false"
+    >Allows Clear to remove enabled selected items in a multiple combobox. Disabled items stay selected.</prop>
     <prop name="help" type="string" default=""
     >Help text for the field. When set, a help button appears beside the field and opens a tooltip with this text; while it is open, the input is described by
       it.</prop>
@@ -127,6 +130,7 @@
         </prop>
       </prop>
     </state>
+    <state type="boolean" name="hasClearableItems" value="false"></state>
     <state type="string" name="raw" value=""></state>
     <state type="string" name="display" value=""></state>
     <state name="selected" type="string"></state>
@@ -445,7 +449,9 @@
               from:disabled="$disabled or $readonly or $item.disabled"
               from:aria-label="concat($item.label, ', press Delete or Backspace to remove')"
             >
-              <slot name="item" from:item="$item"><ui-badge>{$item.label}</ui-badge></slot>
+              <slot name="item" from:item="$item">
+                <ui-badge><ui-icon $if="not $item.disabled" name="x" slot="icon"></ui-icon>{$item.label}</ui-badge>
+              </slot>
             </button>
           </template>
           <input
@@ -474,7 +480,7 @@
           type="button"
           data-combobox-action="clear"
           aria-label="Clear"
-          from:disabled="$disabled or $readonly or (not $raw and ($multiple or $selected = null))"
+          from:disabled="$disabled or $readonly or (not $raw and ($multiple or $selected = null) and not $hasClearableItems)"
         >
           <svg class="affordance-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
             <path d="M7 7l10 10M17 7 7 17"></path>
@@ -924,7 +930,7 @@
       background: transparent;
       color: inherit;
       font: inherit;
-      cursor: default;
+      cursor: pointer;
     }
     .item:focus-visible {
       outline: var(--ui-focus-width) solid var(--ui-focus-ring);

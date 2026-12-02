@@ -391,6 +391,7 @@ export function connect(host) {
       group.rows.push({ ...row, index, labelledBy: detail ? `${uid}-option-${index}-label` : null, detail: detail || null, option: row });
     });
     host.state.groups = groups;
+    host.state.hasClearableItems = host.props.multiple.value && host.props.clearSelection.value && items().some((item) => !item.disabled);
     host.state.creatable = canCreate();
     host.state.createIndex = rows.length;
     // What a named combobox submits in single mode: the value, never the label the field shows.
@@ -470,9 +471,22 @@ export function connect(host) {
   const onClick = (event) => {
     const option = event.target.closest?.('[role="option"][data-index]');
     if (option) { choose(Number(option.dataset.index), "pointer"); return; }
+    const item = event.target.closest?.("button.item");
+    if (item && field.contains(item)) {
+      const trigger = event.detail === 0 ? "keyboard" : "pointer";
+      removeItemAt(Number(item.dataset.index), trigger);
+      return;
+    }
     const action = event.target.closest?.("[data-combobox-action]")?.dataset.comboboxAction;
     if (action && (host.props.disabled.value || host.props.readonly.value)) return;
-    if (action === "clear") { lastSelection = null; commit(null, "", null, "clear", "pointer"); close(); input.focus(); }
+    if (action === "clear") {
+      const trigger = event.detail === 0 ? "keyboard" : "pointer";
+      lastSelection = null;
+      if (host.state.hasClearableItems) emitItems(items().filter((item) => item.disabled), trigger);
+      commit(null, "", null, "clear", trigger);
+      close();
+      input.focus();
+    }
     else if (action === "disclosure") {
       const expanded = host.state.expanded;
       // Returning focus must not undo an explicit request to close the list.
