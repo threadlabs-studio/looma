@@ -7,6 +7,8 @@
     <prop name="stickyHeader" type="boolean" default="false"
     >Keeps the header row in view while the rows scroll beneath it. The table scrolls inside its own box, so this needs a bounded height, such as a table that
       fills a fixed-height panel.</prop>
+    <prop name="stickyRowHeader" type="boolean" default="false"
+    >Keeps a leading row header (th scope="row") and its column heading in view while the table scrolls sideways.</prop>
   </defs>
   <div><slot></slot></div>
   <style>
@@ -32,7 +34,7 @@
       --_ui-scroll-fade-size: var(--ui-scroll-fade-size, 24px);
       mask-image: linear-gradient(
         var(--_ui-scroll-fade-direction),
-        transparent,
+        var(--_ui-scroll-fade-start-color, transparent),
         #000 var(--_ui-scroll-fade-start),
         #000 calc(100% - var(--_ui-scroll-fade-end)),
         transparent
@@ -121,6 +123,26 @@
       position: sticky;
       inset-block-start: 0;
       z-index: 1;
+    }
+
+    :host([stickyRowHeader]) {
+      --_ui-scroll-fade-start-color: #000;
+    }
+
+    :host([stickyRowHeader]) :slotted(thead > tr > th:first-child),
+    :host([stickyRowHeader]) :slotted(tbody > tr > th[scope="row"]:first-child) {
+      position: sticky;
+      inset-inline-start: 0;
+      z-index: 1;
+      background: var(--ui-surface);
+    }
+
+    :host([stickyHeader][stickyRowHeader]) :slotted(thead th) {
+      z-index: 2;
+    }
+
+    :host([stickyHeader][stickyRowHeader]) :slotted(thead > tr > th:first-child) {
+      z-index: 3;
     }
 
     /* A component that sets its display still honours the hidden attribute on its root. */

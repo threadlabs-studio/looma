@@ -80,8 +80,29 @@ describe("Combobox selectedValues", () => {
     await page.keyboard.press("Backspace");
     await settle();
     assert.deepEqual(await chips("fixed"), labelled("Docs"));
+    assert.equal(await page.locator('#fixed [data-combobox-action="clear"]').isDisabled(), true);
+
+    // Click an applied selection, then clear the remaining selection with an empty input.
+    await page.locator("#teams .item").filter({ hasText: "Design" }).click();
+    await settle();
+    assert.deepEqual(await chips("teams"), labelled("Platform"));
+    const clear = page.locator('#teams [data-combobox-action="clear"]');
+    assert.equal(await input.inputValue(), "");
+    assert.equal(await clear.isEnabled(), true);
+    await clear.click();
+    await settle();
+    assert.deepEqual(await chips("teams"), []);
+    assert.deepEqual((await reports()).slice(-2), [["platform"], []]);
+    assert.equal(await clear.isDisabled(), true);
+    assert.equal(await input.evaluate((element) => element === document.activeElement), true);
+    await input.fill("engineering-web");
+    await expect.poll(() => page.locator('#teams [role="option"]').allInnerTexts()).toContain("Web Engineering");
+    await input.press(",");
+    await settle();
+    assert.deepEqual(await chips("teams"), labelled("Web Engineering"));
+    assert.deepEqual((await reports()).at(-1), ["engineering-web"]);
   };
-  const options = `<option value="design">Design</option><option value="docs">Docs</option><option value="platform">Platform</option>`;
+  const options = `<option value="design">Design</option><option value="docs">Docs</option><option value="platform">Platform</option><option value="engineering-web">Web Engineering</option>`;
 
   it("follows selectedValues and reports the user's changes in HTML", async () => {
     const path = await bundle("html-combobox-selected-values", `
@@ -99,8 +120,8 @@ describe("Combobox selectedValues", () => {
     `);
     const page = await open(path, `
       <form id="form">
-        <ui-combobox id="teams" name="teams" label="Teams" multiple required token-separators='[","]' selected-values='["docs"]'>${options}</ui-combobox>
-        <ui-combobox id="fixed" label="Fixed" multiple selected-values='["docs"]'>${options}</ui-combobox>
+        <ui-combobox id="teams" name="teams" label="Teams" multiple required clearable clear-selection filter="none" token-separators='[","]' selected-values='["docs"]'>${options}</ui-combobox>
+        <ui-combobox id="fixed" label="Fixed" multiple clearable selected-values='["docs"]'>${options}</ui-combobox>
       </form>
     `, [join(root, "tokens.css")]);
     await check(page);
@@ -114,12 +135,12 @@ describe("Combobox selectedValues", () => {
       const selected = createState(["docs"]);
       window.reports = [];
       window.setValues = (values) => { selected.value = values; };
-      const options = () => [["design", "Design"], ["docs", "Docs"], ["platform", "Platform"]].map(([value, label]) => sceneNode("option", { value }, label));
+      const options = () => [["design", "Design"], ["docs", "Docs"], ["platform", "Platform"], ["engineering-web", "Web Engineering"]].map(([value, label]) => sceneNode("option", { value }, label));
       createScene({
         render: () => sceneNode("form", { id: "form" }, [
-          sceneNode(Combobox, { id: "teams", name: "teams", label: "Teams", multiple: true, required: true, tokenSeparators: [","], selectedValues: selected.value,
+          sceneNode(Combobox, { id: "teams", name: "teams", label: "Teams", multiple: true, required: true, clearable: true, clearSelection: true, filter: "none", tokenSeparators: [","], selectedValues: selected.value,
             "bind:selectedValues": (values) => { window.reports.push(values); selected.value = values; } }, options),
-          sceneNode(Combobox, { id: "fixed", label: "Fixed", multiple: true, selectedValues: ["docs"] }, options),
+          sceneNode(Combobox, { id: "fixed", label: "Fixed", multiple: true, clearable: true, selectedValues: ["docs"] }, options),
         ]),
       }).mount("#app");
     `);

@@ -33,6 +33,20 @@
     "example": 1
   },
   {
+    "name": "sticky-row-header: false",
+    "props": {
+      "stickyRowHeader": false
+    },
+    "example": 1
+  },
+  {
+    "name": "sticky-row-header: true",
+    "props": {
+      "stickyRowHeader": true
+    },
+    "example": 1
+  },
+  {
     "name": "Example: 00-preview",
     "props": {},
     "example": 0

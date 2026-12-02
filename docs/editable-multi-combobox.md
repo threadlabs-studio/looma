@@ -30,8 +30,11 @@ rollback.
 - `value` contains the selected `{ id, value, label, disabled? }` items.
 - `config` uses Looma's existing combobox option/provider contract.
 - Selected items render inside the same outlined control as the text input.
-- Left/Right move between selected items and the input. Backspace/Delete propose
-  removal; Backspace from an empty input proposes removal of the last item.
+- Left/Right move between selected items and the input. Click a chip, activate it
+  with Enter or Space, or press Backspace or Delete to remove it. Backspace
+  from an empty input removes the last item.
+- In a multiple combobox, enable `clearSelection` with `clearable` so the Clear
+  button also removes enabled selections.
 - Selecting a suggestion emits `add-item`; creating emits `create-item`.
 - Choosing or creating clears the query and closes the suggestion popup before
   consumer persistence begins.

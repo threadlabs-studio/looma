@@ -51,6 +51,17 @@ describe("Table", () => {
         <thead><tr><th scope="col" id="sticky-head">Day</th></tr></thead>
         <tbody>${["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((day) => `<tr><td>${day}</td></tr>`).join("")}</tbody>
       </table>
+    </ui-table>
+    <ui-table id="pinned" sticky-header sticky-row-header style="width: 180px; block-size: 8rem">
+      <table style="min-width: 420px">
+        <caption>Plan costs</caption>
+        <thead><tr><th scope="col">Feature</th><th scope="col">Basic</th><th scope="col">Plus</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Support</th><td>Included</td><td>Included</td></tr>
+          <tr><th scope="row">History</th><td>Seven days</td><td>One year</td></tr>
+          <tr><th scope="row">Seats</th><td>5</td><td>50</td></tr>
+        </tbody>
+      </table>
     </ui-table>`;
 
   async function checkTable(page: Page) {
@@ -95,6 +106,30 @@ describe("Table", () => {
     await page.locator("#sticky").evaluate((element) => { element.scrollTop = 60; });
     const [head, box] = await Promise.all([page.locator("#sticky-head").boundingBox(), page.locator("#sticky").boundingBox()]);
     assert.ok(Math.abs(head!.y - box!.y) <= 1, `header ${head!.y} at the top ${box!.y}`);
+
+    const pinned = page.getByRole("region", { name: "Plan costs" });
+    await pinned.waitFor();
+    const edges = (rtl: boolean) => pinned.evaluate((element, rtl) => {
+      element.dir = rtl ? "rtl" : "ltr";
+      element.scrollLeft = rtl ? -150 : 150;
+      element.scrollTop = 55;
+      const box = element.getBoundingClientRect();
+      const header = element.querySelector("thead th")!.getBoundingClientRect();
+      const rowHeader = element.querySelector('th[scope="row"]')!.getBoundingClientRect();
+      const price = element.querySelector("tbody td")!.getBoundingClientRect();
+      return { pinnedOffset: rtl ? rowHeader.right - box.right : rowHeader.left - box.left,
+        topOffset: header.top - box.top, headerInlineOffset: rtl ? header.right - box.right : header.left - box.left,
+        scrollLeft: element.scrollLeft, priceOffset: rtl ? box.right - price.right : price.left - box.left };
+    }, rtl);
+    for (const rtl of [false, true]) {
+      const offset = await edges(rtl);
+      assert.ok(Math.abs(offset.scrollLeft) > 100);
+      assert.ok(Math.abs(offset.pinnedOffset) <= 1);
+      assert.ok(Math.abs(offset.headerInlineOffset) <= 1);
+      assert.ok(Math.abs(offset.topOffset) <= 1);
+      assert.ok(offset.priceOffset < 20, "data cells travel under the pinned header");
+    }
+    await expect.poll(() => page.getByRole("table", { name: "Plan costs" }).getByRole("rowheader").count()).toBe(3);
   }
 
   it("styles an authored table, and makes a table too wide a named, scrollable region, in HTML", async () => {
@@ -150,6 +185,12 @@ describe("Table", () => {
           sceneNode("caption", "Quarterly figures"),
           sceneNode("tbody", sceneNode("tr", figures.map((figure) => sceneNode("td", figure)))),
         ]))),
+        sceneNode(Table, { id: "pinned", stickyHeader: true, stickyRowHeader: true, style: "width: 180px; block-size: 8rem" }, () => sceneNode("table", { style: "min-width: 420px" }, [
+          sceneNode("caption", "Plan costs"),
+          sceneNode("thead", sceneNode("tr", ["Feature", "Basic", "Plus"].map(name => sceneNode("th", { scope: "col" }, name)))),
+          sceneNode("tbody", [["Support", "Included", "Included"], ["History", "Seven days", "One year"], ["Seats", "5", "50"]].map(([name, basic, plus]) =>
+            sceneNode("tr", [sceneNode("th", { scope: "row" }, name), sceneNode("td", basic), sceneNode("td", plus)]))),
+        ])),
         sceneNode(Table, { id: "sticky", stickyHeader: true, style: "block-size: 7rem" }, () => sceneNode("table", [
           sceneNode("caption", "Days"),
           sceneNode("thead", sceneNode("tr", sceneNode("th", { scope: "col", id: "sticky-head" }, "Day"))),
