@@ -75,6 +75,7 @@ describe("View primitives", () => {
     <ui-page-header id="header">Planning<span slot="description">Roadmaps and decisions.</span></ui-page-header>
     <ui-section id="section" heading="Pinned"><ui-text id="text" tone="muted" size="sm">Edited 2h ago</ui-text></ui-section>
     <ui-section id="bare"><ui-text>No heading</ui-text></ui-section>
+    <ui-status-message id="empty" heading="No pages">Create your first page.</ui-status-message>
     <ui-status-message id="loading" kind="loading">Loading pages…</ui-status-message>
     <ui-status-message id="failed" kind="error">Could not load.</ui-status-message>
     <ui-breadcrumbs id="trail">
@@ -95,7 +96,7 @@ describe("View primitives", () => {
     // Loading is a polite status with a spinner; an error is an alert.
     await expect.poll(() => page.locator("#loading").getAttribute("role")).toBe("status");
     await expect.poll(() => page.locator("#failed").getAttribute("role")).toBe("alert");
-    for (const selector of ["#loading", "#failed"]) {
+    for (const selector of ["#empty", "#loading", "#failed"]) {
       await expect.poll(() => page.locator(`${selector} .message`).evaluate((element) => getComputedStyle(element).fontSize)).toBe("14px");
     }
     await expect.poll(() => page.locator("#loading :is([component~='ui-spinner'], [data-component~='ui-spinner'], .ui-spinner, [ui-spinner]) svg .track").count()).toBe(1);
@@ -130,6 +131,7 @@ describe("View primitives", () => {
         sceneNode(PageHeader, { id: "header" }, { default: () => "Planning", description: () => "Roadmaps and decisions." }),
         sceneNode(Section, { id: "section", heading: "Pinned" }, () => sceneNode(Text, { id: "text", tone: "muted", size: "sm" }, () => "Edited 2h ago")),
         sceneNode(Section, { id: "bare" }, () => sceneNode(Text, null, () => "No heading")),
+        sceneNode(StatusMessage, { id: "empty", heading: "No pages" }, () => "Create your first page."),
         sceneNode(StatusMessage, { id: "loading", kind: "loading" }, () => "Loading pages…"),
         sceneNode(StatusMessage, { id: "failed", kind: "error" }, () => "Could not load."),
         sceneNode(Breadcrumbs, { id: "trail" }, () => [
