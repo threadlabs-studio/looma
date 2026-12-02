@@ -61,6 +61,20 @@
     "example": 0
   },
   {
+    "name": "clear-selection: false",
+    "props": {
+      "clearSelection": false
+    },
+    "example": 0
+  },
+  {
+    "name": "clear-selection: true",
+    "props": {
+      "clearSelection": true
+    },
+    "example": 0
+  },
+  {
     "name": "clearable: false",
     "props": {
       "clearable": false
