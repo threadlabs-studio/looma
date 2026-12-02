@@ -4,6 +4,7 @@ import type { Node as ProseMirrorNode } from "@tiptap/pm/model";
 import type { ViewMutationRecord } from "@tiptap/pm/view";
 import TableCellBase from "@tiptap/extension-table-cell";
 import TableHeaderBase from "@tiptap/extension-table-header";
+import { readingTables } from "./reading-tables";
 export { TABLE_CELL_BACKGROUND_PRESETS } from "../table-backgrounds";
 
 /** Persistable horizontal alignments accepted by Looma table cells. */
@@ -54,7 +55,11 @@ class LoomaTableView {
  * @invariant The 3px handle, 112px cell minimum, and fixed trailing edge are a
  * coordinated selection-and-resize policy and must be changed together.
  */
-export const LoomaTable: AnyExtension = TableBase.configure({
+export const LoomaTable: AnyExtension = TableBase.extend({
+  addProseMirrorPlugins() {
+    return [...(this.parent?.() ?? []), readingTables(() => this.editor.options.editable)];
+  },
+}).configure({
   resizable: true,
   View: LoomaTableView,
   // Tiptap also uses this as its inward coordinate probe. The 5px default can

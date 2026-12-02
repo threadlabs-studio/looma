@@ -1,6 +1,7 @@
 import { Editor, type JSONContent } from "@tiptap/core";
 import { afterEach, describe, expect, it } from "vitest";
 import { getDefaultEditorExtensions, normalizeActiveTableColumnWidths } from "../src/editor/extensions";
+import { markdownToEditorDocument } from "../src/editor/expressmark";
 import "../src/components/ui-editor/ui-editor.css";
 import "../src/components/ui-editor-surface/ui-editor-surface.css";
 import "../tokens.css";
@@ -43,6 +44,66 @@ afterEach(() => {
 });
 
 describe("LoomaEditor table layout (real browser)", () => {
+  it("reads named Expressive Markdown table fields in a single column when the container narrows", () => {
+    const host = document.createElement("div");
+    host.className = "looma-editor";
+    host.style.width = "720px";
+    document.body.append(host);
+    const content = markdownToEditorDocument([
+      "::: table",
+      "",
+      "- Revision: `a762a63f20de98caf0f1b7a3941491976870c477`",
+      "  Page: [Migration ledger](https://example.com/ledger)",
+      "  State: Published",
+      "",
+      "- State: Reviewed",
+      "  Page: Design notes",
+      "",
+      ":::",
+    ].join("\n"));
+    const editor = new Editor({ element: host, extensions: getDefaultEditorExtensions(), editable: false, content });
+    editors.push(editor);
+    const saved = editor.getJSON();
+    const rows = host.querySelector("table")!.rows;
+    expect(rows[1]!.cells[0]!.getBoundingClientRect().top).toBe(rows[1]!.cells[1]!.getBoundingClientRect().top);
+
+    host.style.width = "345px";
+    const cells = [...rows[1]!.cells];
+    expect(cells.map(cell => cell.dataset.loomaColumnLabel)).toEqual(["Revision", "Page", "State"]);
+    expect(cells[1]!.getBoundingClientRect().top).toBeGreaterThan(cells[0]!.getBoundingClientRect().top);
+    expect(cells[1]!.getBoundingClientRect().left).toBe(cells[0]!.getBoundingClientRect().left);
+    expect(cells[1]!.getBoundingClientRect().width).toBeGreaterThan(330);
+    expect(getComputedStyle(cells[1]!, "::before").content).toContain("Page");
+    expect(cells[1]!.querySelector("a")?.getAttribute("href")).toBe("https://example.com/ledger");
+    expect(rows[2]!.cells[2]!.textContent).toBe("Reviewed");
+    expect(editor.getJSON()).toEqual(saved);
+
+    editor.setEditable(true);
+    expect(getComputedStyle(host.querySelector("table")!).display).toBe("table");
+    editor.setEditable(false);
+    expect(getComputedStyle(host.querySelector("table")!).display).toBe("block");
+  });
+
+  it("keeps a grid scrollable when one cell belongs to several records", () => {
+    const host = document.createElement("div");
+    host.className = "looma-editor";
+    host.style.width = "260px";
+    document.body.append(host);
+    const editor = new Editor({
+      element: host,
+      extensions: getDefaultEditorExtensions(),
+      editable: false,
+      content: "<table><tr><th>Release</th><th>Page</th><th>Revision</th></tr>"
+        + "<tr><td rowspan=\"2\">December</td><td>Ledger</td><td>One</td></tr>"
+        + "<tr><td>Guide</td><td>Two</td></tr></table>",
+    });
+    editors.push(editor);
+    const table = host.querySelector("table")!;
+    expect(getComputedStyle(table).display).toBe("table");
+    expect(table.rows[1]!.cells[0]!.rowSpan).toBe(2);
+    expect(table.parentElement!.scrollWidth).toBeGreaterThan(table.parentElement!.clientWidth);
+  });
+
   it.each([375, 640])("keeps list items compact and preserves rich-list separation at %spx", (width) => {
     const host = document.createElement("div");
     host.className = "looma-editor";

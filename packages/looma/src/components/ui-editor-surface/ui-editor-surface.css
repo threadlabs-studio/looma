@@ -126,3 +126,58 @@
 .looma-editor .ProseMirror [data-looma-table-block] + p {
   margin-top: var(--ui-editor-table-following-gap, var(--ui-space-4));
 }
+
+/* Published tables adapt to the document column, including narrow split views. */
+.looma-editor .ProseMirror [data-looma-reading-table] {
+  container: looma-reading-table / inline-size;
+  max-inline-size: 100%;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+}
+
+.looma-editor .ProseMirror [data-looma-reading-table] + p {
+  margin-block-start: var(--ui-editor-table-following-gap, var(--ui-space-4));
+}
+
+@container looma-reading-table (inline-size < 36rem) {
+  .looma-editor .ProseMirror table[data-looma-stacked-table] {
+    display: block;
+    min-inline-size: 0 !important; /* Override Tiptap's inline column sizing in the reading layout. */
+  }
+
+  .looma-editor .ProseMirror [data-looma-stacked-table] > colgroup {
+    display: none;
+  }
+
+  .looma-editor .ProseMirror [data-looma-stacked-table] > tbody {
+    display: grid;
+    gap: var(--ui-space-3);
+  }
+
+  .looma-editor .ProseMirror [data-looma-stacked-table] > tbody > tr {
+    display: grid;
+  }
+
+  /* Keep the original header in the accessibility tree for native associations. */
+  .looma-editor .ProseMirror [data-looma-stacked-headers] {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .looma-editor .ProseMirror [data-looma-stacked-table] > tbody > tr > :is(th, td) {
+    display: block;
+    min-inline-size: 0;
+  }
+
+  .looma-editor .ProseMirror [data-looma-column-label]::before {
+    display: block;
+    content: attr(data-looma-column-label) / "";
+    color: var(--ui-text-secondary);
+    font-size: var(--ui-font-size-sm);
+    font-weight: var(--ui-font-medium);
+    text-align: start;
+  }
+}
