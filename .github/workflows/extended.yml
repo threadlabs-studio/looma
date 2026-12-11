@@ -1,6 +1,6 @@
 name: Extended verification
+run-name: Looma PR 565 verify transition diagnostic
 
-# Explicit platform/browser/visual audits. Never a routine release dependency.
 on:
   workflow_dispatch:
 
@@ -10,69 +10,221 @@ permissions:
 env:
   CI: "true"
 
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
-  package-browser:
-    runs-on: ${{ fromJSON((github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && vars.CI_RUNNER_LABELS || '["ubuntu-24.04-arm"]') }}
-    timeout-minutes: 30
-    container:
-      image: mcr.microsoft.com/playwright:v1.60.0-noble@sha256:9bd26ad900bb5e0f4dee75839e957a89ae89c2b7ab1e76050e559790e946b948
-      options: --ipc=host --init
+  fixtures:
+    if: github.event_name == 'workflow_dispatch' && github.repository == 'threadlabs-studio/looma' && github.ref == 'refs/heads/diagnostics/looma-verify-transition-pr565-20261210'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    permissions:
+      contents: read
+      actions: read
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
-        with:
-          node-version: 24.21.0
-      - run: corepack enable && pnpm install --frozen-lockfile --prefer-offline
-      - run: pnpm --filter @threadlabs/looma build
-      - run: pnpm --filter @threadlabs/looma test:browser
-
-  documentation:
-    runs-on: ${{ fromJSON((github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && vars.CI_RUNNER_LABELS || '["ubuntu-24.04-arm"]') }}
-    timeout-minutes: 60
-    container:
-      image: mcr.microsoft.com/playwright:v1.60.0-noble@sha256:9bd26ad900bb5e0f4dee75839e957a89ae89c2b7ab1e76050e559790e946b948
-      options: --ipc=host --init
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
-          fetch-depth: 0
-          filter: blob:none
-          persist-credentials: false
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
-        with:
-          node-version: 24.21.0
-      - name: Align browser home ownership
-        run: chown "$(id -u):$(id -g)" "$HOME"
-      - run: corepack enable && pnpm install --frozen-lockfile --prefer-offline
-      - run: pnpm --filter @threadlabs/looma build
-      - run: pnpm --filter @threadlabs/looma-docs-parity build
-      - run: pnpm --filter @threadlabs/looma-docs-parity typecheck:tests
-      - run: pnpm --filter @threadlabs/looma-docs-parity docs:coverage
-      - run: pnpm --filter @threadlabs/looma-docs build
-      - run: pnpm --filter @threadlabs/looma-docs-next build
-      - name: Compare the Markupress site with Docusaurus, and render it without JavaScript
-        run: pnpm --filter @threadlabs/looma-docs-next test:parity
-      - name: Check the Markupress customizer with Safari and touch input
-        run: pnpm --filter @threadlabs/looma-docs-next test:safari
-      - name: Check full behavior in three engines
-        run: pnpm --filter @threadlabs/looma-docs-parity exec playwright test --workers=1 --retries=0 --project=chromium --project=firefox --project=webkit
-      - name: Compare reviewed visuals
+      - name: Stage and validate public run 46984186336 fixtures
         env:
-          LOOMA_DOCS_CANONICAL: "1"
-          LOOMA_DOCS_REPORT: visual
-        run: pnpm --filter @threadlabs/looma-docs-parity test:visual
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .github/verify-transition/fixtures.py stage .context/visual-fixtures
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        if: failure()
         with:
-          name: extended-docs-failures
+          name: visual-capture-base-1
+          path: .context/visual-fixtures/visual-capture-base-1/
           include-hidden-files: true
-          path: |
-            apps/docs/test-results/
-            apps/docs/playwright-report/
-            .context/safari-tests/
+          if-no-files-found: error
+          retention-days: 1
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: visual-capture-base-2
+          path: .context/visual-fixtures/visual-capture-base-2/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: visual-capture-base-3
+          path: .context/visual-fixtures/visual-capture-base-3/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: visual-capture-base-4
+          path: .context/visual-fixtures/visual-capture-base-4/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: visual-capture-base-5
+          path: .context/visual-fixtures/visual-capture-base-5/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: visual-capture-base-6
+          path: .context/visual-fixtures/visual-capture-base-6/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: visual-capture-base-7
+          path: .context/visual-fixtures/visual-capture-base-7/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: visual-capture-base-8
+          path: .context/visual-fixtures/visual-capture-base-8/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: visual-capture-head-1
+          path: .context/visual-fixtures/visual-capture-head-1/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: visual-capture-head-2
+          path: .context/visual-fixtures/visual-capture-head-2/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: visual-capture-head-3
+          path: .context/visual-fixtures/visual-capture-head-3/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: visual-capture-head-4
+          path: .context/visual-fixtures/visual-capture-head-4/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: visual-capture-head-5
+          path: .context/visual-fixtures/visual-capture-head-5/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: visual-capture-head-6
+          path: .context/visual-fixtures/visual-capture-head-6/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: visual-capture-head-7
+          path: .context/visual-fixtures/visual-capture-head-7/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: visual-capture-head-8
+          path: .context/visual-fixtures/visual-capture-head-8/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
+
+  verify-v4-control:
+    if: github.event_name == 'workflow_dispatch' && github.repository == 'threadlabs-studio/looma' && github.ref == 'refs/heads/diagnostics/looma-verify-transition-pr565-20261210'
+    needs: fixtures
+    runs-on:
+      group: minipc disposable vms
+      labels: [self-hosted, Linux, X64, minipc-isolated]
+    timeout-minutes: 1
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24.21.0
+      - name: Download public-shaped visual inputs (v4-control)
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        env:
+          NODE_OPTIONS: --require=${{ github.workspace }}/.github/verify-transition/observe.cjs
+        with:
+          pattern: visual-capture-*
+          path: .context/visual-artifacts
+      - name: Record download transition and verify all extracted members
+        run: |
+          printf "verify-transition next-step %s\n" "$(date -u +%FT%T.%NZ)"
+          python3 .github/verify-transition/fixtures.py verify .context/visual-artifacts
+      - name: Install the pinned comparison runtime
+        run: node tools/scripts/visual-review.mjs install-comparator
+      - name: Compare regenerated source revisions
+        env:
+          LOOMA_VISUAL_COMPARATOR_ROOT: .context/visual-comparator
+        run: node tools/scripts/visual-review.mjs report --input=.context/visual-artifacts --output=.context/visual-review
+      - name: Verify canonical report bytes
+        run: python3 .github/verify-transition/fixtures.py report .context/visual-review/report
+      - name: Attach the visual review report
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: visual-review-v4-control
+          path: .context/visual-review/report/
+          retention-days: 1
+          include-hidden-files: true
+          if-no-files-found: error
+
+  verify-v8-candidate:
+    if: github.event_name == 'workflow_dispatch' && github.repository == 'threadlabs-studio/looma' && github.ref == 'refs/heads/diagnostics/looma-verify-transition-pr565-20261210'
+    needs: fixtures
+    runs-on:
+      group: minipc disposable vms
+      labels: [self-hosted, Linux, X64, minipc-isolated]
+    timeout-minutes: 1
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24.21.0
+      - name: Download public-shaped visual inputs (v8-candidate)
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        env:
+          NODE_OPTIONS: --require=${{ github.workspace }}/.github/verify-transition/observe.cjs
+        with:
+          pattern: visual-capture-*
+          path: .context/visual-artifacts
+      - name: Record download transition and verify all extracted members
+        run: |
+          printf "verify-transition next-step %s\n" "$(date -u +%FT%T.%NZ)"
+          python3 .github/verify-transition/fixtures.py verify .context/visual-artifacts
+      - name: Install the pinned comparison runtime
+        run: node tools/scripts/visual-review.mjs install-comparator
+      - name: Compare regenerated source revisions
+        env:
+          LOOMA_VISUAL_COMPARATOR_ROOT: .context/visual-comparator
+        run: node tools/scripts/visual-review.mjs report --input=.context/visual-artifacts --output=.context/visual-review
+      - name: Verify canonical report bytes
+        run: python3 .github/verify-transition/fixtures.py report .context/visual-review/report
+      - name: Attach the visual review report
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: visual-review-v8-candidate
+          path: .context/visual-review/report/
+          retention-days: 1
+          include-hidden-files: true
+          if-no-files-found: error
