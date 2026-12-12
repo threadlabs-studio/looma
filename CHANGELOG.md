@@ -4,6 +4,8 @@
 
 - Preserve surrounding bold and italic formatting when saving inline math, and keep literal boundary newlines beside formatted text in portable documents. Requires expressmark >=0.7.1, which also preserves literal dollars in formatted code.
 
+- Combine adjacent imported text with matching formatting into the editor's saved shape, retaining every character and line break without redundant text nodes.
+
 - Automatically labelled page links show their destination and Open link action in the editor popup.
 
 - Loading, empty and error messages use the standard interface text size.

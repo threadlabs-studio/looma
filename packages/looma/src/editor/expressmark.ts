@@ -493,6 +493,23 @@ function blockGroups(nodes: Node[]): BlockGroup[] {
   return read();
 }
 
+// ProseMirror saves adjacent text with matching marks as one node. Preserve that
+// shape for direct adapter consumers too, including text separated by soft breaks.
+function joinText(nodes: JSONContent[]): JSONContent[] {
+  const result: JSONContent[] = [];
+  for (let start = 0; start < nodes.length;) {
+    const node = nodes[start]!;
+    let end = start + 1;
+    if (node.type === "text") {
+      const marks = JSON.stringify(node.marks ?? []);
+      while (end < nodes.length && nodes[end]!.type === "text" && JSON.stringify(nodes[end]!.marks ?? []) === marks) end++;
+    }
+    result.push(end === start + 1 ? node : { ...node, text: nodes.slice(start, end).map(child => child.text).join("") });
+    start = end;
+  }
+  return result;
+}
+
 function fromNode(node: Node, path: string, context: ReadingContext, marks: NonNullable<JSONContent["marks"]> = []): JSONContent[] {
   const attrs = node.attributes ?? {};
   const allowed = new Set(["type", "id", "attributes", "body", "children", "value", "position", "source", ...(AST_FIELDS[node.type] ?? [])]);
@@ -503,7 +520,7 @@ function fromNode(node: Node, path: string, context: ReadingContext, marks: NonN
     if (node.id && node.type !== "heading") fail(path, `ID on ${node.type}`);
   };
   const children = () => blockGroups(content(node)).flatMap((group, index) => fromNode(group.node, `${path}.body[${index}]`, context));
-  const inline = () => content(node).flatMap((child, index) => fromNode(child, `${path}.children[${index}]`, context, marks)).map(child => child.type === "image" ? { ...child, type: "loomaInlineImage" } : child);
+  const inline = () => joinText(content(node).flatMap((child, index) => fromNode(child, `${path}.children[${index}]`, context, marks)).map(child => child.type === "image" ? { ...child, type: "loomaInlineImage" } : child));
   const wrap = (type: string, attributes?: Record<string, unknown>): JSONContent[] => [{ type, ...(attributes ? { attrs: attributes } : {}), ...(content(node).length ? { content: children() } : {}) }];
   if (node.type === "linkReference") {
     check();
