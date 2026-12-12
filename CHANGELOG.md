@@ -2,6 +2,8 @@
 
 ## Next release
 
+- Automatically labelled page links show their destination and Open link action in the editor popup.
+
 - Loading, empty and error messages use the standard interface text size.
 
 - Tables can keep their leading row headers visible during sideways scrolling.
