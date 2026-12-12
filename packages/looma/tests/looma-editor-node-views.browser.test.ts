@@ -197,13 +197,13 @@ describe("LoomaEditor node views", () => {
     const heading = editor.state.doc.firstChild?.type.name === "heading" ? editor.state.doc.firstChild.textContent : undefined;
     expect(root.querySelector("h2 > :first-child")?.textContent).toBe(heading);
   });
-  it("refreshes cached reference display without an authored update and keeps link editing available", async () => {
+  it.each(["link", "record"])("refreshes cached reference display without an authored update and keeps link editing available (%s)", async kind => {
     const host = document.body.appendChild(document.createElement("div"));
-    const references = createState({ "link:guide": { label: "Cached guide" }, "mention:person": { label: "Cached person" } });
+    const references = createState({ [`${kind}:guide`]: { label: "Cached guide", href: "/guide" }, "mention:person": { label: "Cached person" } });
     const updates = vi.fn(); let editor: Editor | null = null;
     const app = createScene({ render: () => sceneNode(LoomaEditor, {
       content: { type: "doc", content: [{ type: "paragraph", content: [
-        { type: "loomaReference", attrs: { id: "guide", kind: "link", href: "/guide", label: "Saved guide", target: "_self" } },
+        { type: "loomaReference", attrs: { id: "guide", kind, href: null, label: "Saved guide", target: "_self" } },
         { type: "text", text: " " },
         { type: "mention", attrs: { id: "person", label: "Saved person" } },
         { type: "text", text: " My wording", marks: [{ type: "link", attrs: { href: "/guide" } }] },
@@ -212,7 +212,7 @@ describe("LoomaEditor node views", () => {
     }) }); apps.push(app); app.mount(host); await flushBrowser(); await expect.poll(() => editor, { timeout: 5_000 }).toBeTruthy();
     const saved = editor!.getJSON();
     expect(host.querySelector(".ProseMirror")!.textContent).toBe("Cached guide @Cached person My wording");
-    references.value = { "link:guide": { label: "Renamed guide" }, "mention:person": { label: "New name" } };
+    references.value = { [`${kind}:guide`]: { label: "Renamed guide", href: "/guide" }, "mention:person": { label: "New name" } };
     await flushBrowser();
     expect(editor!.storage.loomaReferencePresentation.references).toEqual(references.value);
     expect(host.querySelector(".ProseMirror")!.textContent).toBe("Renamed guide @New name My wording");

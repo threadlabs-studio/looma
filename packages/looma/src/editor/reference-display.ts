@@ -4,7 +4,7 @@ import { DOMSerializer, type Node as ProseMirrorNode } from "@tiptap/pm/model";
 import type { EditorView, NodeView } from "@tiptap/pm/view";
 import { validLinkHref } from "./content";
 
-/** Host presentation keyed by link:id, mention:id, or attachment:href. File status never edits authored content. */
+/** Host presentation keyed by kind:id or attachment:href. File status never edits authored content. */
 export interface LoomaReferenceDisplay { readonly label: string; readonly href?: string; readonly status?: 'ready' | 'pending' | 'deleted'; readonly deletable?: boolean }
 /** Display values indexed by stable target kind and identity, outside authored document data. */
 export type LoomaReferenceMap = Readonly<Record<string, LoomaReferenceDisplay>>;
@@ -47,7 +47,7 @@ export function referenceDisplay(node: ProseMirrorNode, references: LoomaReferen
   const href = typeof display?.href === "string" ? validLinkHref(display.href) : null;
   return {
     label,
-    ...(kind === "link" ? { href: href ?? (typeof node.attrs.href === "string" ? validLinkHref(node.attrs.href) : null) ?? undefined } : {}),
+    ...(node.type.name === "loomaReference" ? { href: href ?? (typeof node.attrs.href === "string" ? validLinkHref(node.attrs.href) : null) ?? undefined } : {}),
   };
 }
 

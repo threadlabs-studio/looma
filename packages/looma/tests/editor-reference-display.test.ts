@@ -59,6 +59,22 @@ it("renders cached reference labels without changing content, history or authore
   element.remove();
 });
 
+it("resolves a namespaced reference without rewriting its saved kind or missing URL", () => {
+  const editor = new Editor({ extensions: getDefaultEditorExtensions(), content: {
+    type: "doc", content: [{ type: "paragraph", content: [{ type: "loomaReference", attrs: { id: "guide", kind: "record", href: null, label: "Saved guide" } }] }],
+  } }); editors.push(editor);
+  const before = editor.getJSON(), update = vi.fn(); editor.on("update", update);
+  setReferenceDisplay(editor, { "record:guide": { label: "Current guide", href: "/guide" } });
+  expect(editor.view.dom.querySelector("a")?.getAttribute("href")).toBe("/guide");
+  expect(editor.getHTML()).toContain('href="/guide"');
+  expect(editor.getJSON()).toEqual(before);
+  expect(update).not.toHaveBeenCalled();
+  expect(editor.commands.undo()).toBe(false);
+  setReferenceDisplay(editor, { "record:guide": { label: "Current guide", href: "javascript:alert(1)" } });
+  expect(editor.view.dom.querySelector("a")?.hasAttribute("href")).toBe(false);
+  expect(editor.getJSON()).toEqual(before);
+});
+
 it("never installs an unsafe cached destination or treats a label as markup", () => {
   const element = document.createElement("div"); document.body.append(element);
   const editor = new Editor({ element, extensions: getDefaultEditorExtensions(), content: {
