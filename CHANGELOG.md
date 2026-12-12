@@ -2,6 +2,8 @@
 
 ## Next release
 
+- Resolve link destinations for automatically labelled references with host-defined target kinds, including references without a saved URL.
+
 - Automatically labelled page links show their destination and Open link action in the editor popup.
 
 - Loading, empty and error messages use the standard interface text size.
