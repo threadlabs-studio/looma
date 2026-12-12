@@ -26,6 +26,13 @@ it('refuses an attachment block with an executable navigation URL', () => {
 });
 
 describe("Expressive Markdown editor documents", () => {
+  it.each(["\nend", "end\n"])("preserves literal boundary newlines beside formatted text in a list: %j", text => {
+    const document = { type: "doc", content: [{ type: "bulletList", content: [{ type: "listItem", content: [
+      { type: "paragraph", content: [{ type: "text", text: "Label:", marks: [{ type: "bold" }] }, { type: "text", text }] },
+    ] }] }] };
+    expect(markdownToEditorDocument(editorDocumentToMarkdown(document))).toEqual(document);
+  });
+
   it.each(["left", "center", "right", "justify"])("preserves explicit heading alignment %s through portable Markdown", align => {
     const document = { type: "doc", content: [{ type: "heading", attrs: { level: 2, align }, content: [{ type: "text", text: "Aligned heading" }] }] };
     const ast = editorDocumentToExpressmark(document);

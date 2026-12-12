@@ -146,8 +146,8 @@ importers:
         specifier: 3.4.15
         version: 3.4.15
       expressmark:
-        specifier: '>=0.7.0'
-        version: 0.7.0
+        specifier: '>=0.7.1'
+        version: 0.7.1
       highlight.js:
         specifier: 11.11.2
         version: 11.11.2
@@ -5216,8 +5216,8 @@ packages:
     resolution: {integrity: sha512-zylsRyr0FUPUovtizSsMOXYI1eY3zPFI3o93dDwB5AVMt7FXYUrTLtz7F/XlcLIR98MQOW2JLAMXAhATn+GaGQ==}
     engines: {node: '>=22.13 <23 || >=24 <25'}
 
-  expressmark@0.7.0:
-    resolution: {integrity: sha512-nsAGRrSO0nzummSIpLq3FDPEhej282yKRB44srdgB2/93vHhI7WPwFT01Nw4ouv1xhCY2GGrup2PUYKWIB5tfw==}
+  expressmark@0.7.1:
+    resolution: {integrity: sha512-stifPrFuivIeyqusoRVkFT4NzJ7h7KWE0n7+bLDBZUqflEy49C/MI2ZnqlC6i1dZEGaP13/eIu9dTw9hEv4L2g==}
     engines: {node: '>=22.13 <23 || >=24 <25'}
 
   extend-shallow@2.0.1:
@@ -14811,7 +14811,7 @@ snapshots:
       uc.micro: 3.0.0
       yaml: 2.9.1
 
-  expressmark@0.7.0:
+  expressmark@0.7.1:
     dependencies:
       entities: 8.1.0
       htmlparser2: 12.0.0

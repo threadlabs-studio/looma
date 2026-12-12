@@ -509,6 +509,17 @@ describe("LoomaEditor writes Markdown back through expressmark", () => {
 describe("math", () => {
   const source = "Energy is $E = mc^2$.\n\n$$\nx^2\n$$\n\n```math {title=\"Euler\"}\ne^{i\\pi} + 1 = 0\n```\n";
 
+  it.each(["**$x$**", "*$x$*", "**Before $x$ after**", "*Before $x$ after*"])("keeps surrounding formatting in a valid native math document: %s", source => {
+    const schema = getSchema(getDefaultEditorExtensions());
+    const document = schema.nodeFromJSON(markdownToEditorDocument(source));
+    document.check();
+    const restored = schema.nodeFromJSON(markdownToEditorDocument(editorDocumentToMarkdown(document.toJSON())));
+    restored.check();
+    expect(restored.toJSON()).toEqual(document.toJSON());
+    const editor = open(source);
+    expect(editor.state.doc.toJSON()).toEqual(document.toJSON());
+  });
+
   it("opens inline and display math and writes them back", () => {
     const editor = open(source);
     expect(editor.getJSON().content?.[0]?.content?.[1]).toEqual({ type: "text", text: "E = mc^2", marks: [{ type: "loomaMath" }] });

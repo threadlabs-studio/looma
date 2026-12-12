@@ -2,6 +2,8 @@
 
 ## Next release
 
+- Preserve surrounding bold and italic formatting when saving inline math, and keep literal boundary newlines beside formatted text in portable documents. Requires expressmark >=0.7.1, which also preserves literal dollars in formatted code.
+
 - Automatically labelled page links show their destination and Open link action in the editor popup.
 
 - Loading, empty and error messages use the standard interface text size.
