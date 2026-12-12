@@ -220,6 +220,11 @@ describe("LoomaEditor node views", () => {
     await userEvent.click(host.querySelector<HTMLAnchorElement>("a[data-looma-reference]")!);
     await vi.waitFor(() => expect(editor!.state.selection).toBeInstanceOf(NodeSelection));
     expect(host.querySelector("a[data-looma-reference]")!.getAttribute("href")).toBe("/guide");
+    await vi.waitFor(() => {
+      const actions = host.querySelector('[aria-label="Link actions"]');
+      expect(actions?.querySelector('a[aria-label="Open link"]')?.getAttribute("href")).toBe("/guide");
+      expect(actions?.textContent).toContain("Renamed guide");
+    });
     editor!.commands.deleteSelection(); await flushBrowser();
     expect(updates).toHaveBeenCalledTimes(1);
   });

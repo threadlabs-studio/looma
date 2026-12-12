@@ -51,7 +51,7 @@ import {
 import { LOOMA_TABLE_CONTROLS_CLOSED, tableControls, tableOverlayPlacement } from "./table-ui";
 import { createMobileDock, mobileDockPlacement, usesMobileDock } from "./mobile-dock";
 import { createLinkEditing, isLinkActive, selectedLinkReference, linkFormStatus, LOOMA_LINK_EDITING_IDLE, type LoomaLinkEditing, type LoomaLinkTarget } from "./link-editing";
-import { getReferenceDisplay, setReferenceDisplay, type LoomaReferenceMap } from "./reference-display";
+import { getReferenceDisplay, referenceDisplay, setReferenceDisplay, type LoomaReferenceMap } from "./reference-display";
 import { menuAnchorRect, selectedTableCellElement, selectedTableElement } from "./selection-geometry";
 import { createSelectionSurface, type SelectionSurface, type SelectionSurfaceOptions } from "./selection-surface";
 import { createEditorSession, selectionSnapshot, type LoomaEditorSession, type LoomaSelectionSnapshot } from "./session";
@@ -1519,7 +1519,8 @@ export function createDocumentEditorSession(props: DocumentEditorProps, options:
       if (slashGroups.at(-1)?.label !== label) slashGroups.push({ label, rows: [] });
       slashGroups.at(-1)!.rows.push({ id: item.id ?? `${item.title}-${index}`, value: item.id ?? item.title, title: item.title, description: item.description ?? "", icon: item.icon ?? "", keywords: [...item.keywords, item.id ?? ""].join(" ") });
     }
-    const rawHref = instance?.getAttributes("link").href;
+    const reference = instance && selectedLinkReference(instance);
+    const rawHref = instance && reference ? referenceDisplay(reference, getReferenceDisplay(instance)).href : instance?.getAttributes("link").href;
     const href = typeof rawHref === "string" ? rawHref : "";
     const context = props.toolbarMode === "contextual" && floatingFormattingMode() && formattingActive();
     const next = {
