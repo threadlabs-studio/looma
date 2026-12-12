@@ -2,6 +2,10 @@
 
 ## Next release
 
+- Preserve surrounding bold and italic formatting when saving inline math, and keep literal boundary newlines beside formatted text in portable documents. Requires expressmark >=0.7.1, which also preserves literal dollars in formatted code.
+
+- Combine adjacent imported text with matching formatting into the editor's saved shape, retaining every character and line break without redundant text nodes.
+
 - Resolve link destinations for automatically labelled references with host-defined target kinds, including references without a saved URL.
 
 - Automatically labelled page links show their destination and Open link action in the editor popup.

@@ -184,11 +184,35 @@ function customHeadings(headings: Heading[]): Set<JSONContent> {
 }
 
 // The writer accepts newlines in a plain block value. Mixed inline content
-// needs explicit soft-break nodes, including within a formatted span.
+// needs explicit interior soft-break nodes, including within a formatted span.
+// A boundary newline stays literal text: a source soft break there can become
+// block spacing, while the writer protects literal whitespace with entities.
 function softLineBreaks(node: Node): Node[] {
   if (node.type !== "text" || !node.value?.includes("\n")) return [node];
   return node.value.split(/((?<!\n)\n(?!\n))/).filter(Boolean)
-    .map(value => value === "\n" ? { type: "softBreak" } : { type: "text", value });
+    .map((value, index, values) => value === "\n" && index > 0 && index < values.length - 1 ? { type: "softBreak" } : { type: "text", value });
+}
+
+// One native formatting range can span text and math runs. Project it as one
+// Markdown range: adjacent wrappers would require HTML, which cannot hold math.
+function joinFormatting(nodes: Node[]): Node[] {
+  const result: Node[] = [];
+  const formatting = (node: Node) => ["strong", "emphasis", "delete"].includes(node.type) && node.id === undefined && node.attributes === undefined;
+  for (const node of nodes) {
+    const previous = result.at(-1);
+    if (previous && previous.type === node.type && formatting(previous) && formatting(node)) {
+      if (previous.value !== undefined) {
+        previous.children = [{ type: "text", value: previous.value }];
+        delete previous.value;
+      }
+      (previous.children ??= []).push(...content(node));
+    } else result.push({ ...node, ...(node.children ? { children: [...node.children] } : {}) });
+  }
+  return result.map(node => {
+    if (!node.children) return node;
+    const children = joinFormatting(node.children);
+    return formatting(node) ? compact(node.type, children) : { ...node, children };
+  });
 }
 
 function toNode(node: JSONContent, path: string, context: ProjectionContext): Node {
@@ -233,7 +257,7 @@ function toBareNode(node: JSONContent, path: string, context: ProjectionContext)
   const blocks = () => children().map(child => child.type === "image" ? { type: "paragraph", children: [child] } : child);
   const plain = (type: string, keys: string[] = [], extra: Partial<Node> = {}) => {
     fields(node, keys, path);
-    const result = compact(type, children(), extra);
+    const result = compact(type, joinFormatting(children()), extra);
     if ((type === "paragraph" || type === "heading") && result.children) {
       result.children = result.children.flatMap(softLineBreaks);
     }
@@ -469,6 +493,23 @@ function blockGroups(nodes: Node[]): BlockGroup[] {
   return read();
 }
 
+// ProseMirror saves adjacent text with matching marks as one node. Preserve that
+// shape for direct adapter consumers too, including text separated by soft breaks.
+function joinText(nodes: JSONContent[]): JSONContent[] {
+  const result: JSONContent[] = [];
+  for (let start = 0; start < nodes.length;) {
+    const node = nodes[start]!;
+    let end = start + 1;
+    if (node.type === "text") {
+      const marks = JSON.stringify(node.marks ?? []);
+      while (end < nodes.length && nodes[end]!.type === "text" && JSON.stringify(nodes[end]!.marks ?? []) === marks) end++;
+    }
+    result.push(end === start + 1 ? node : { ...node, text: nodes.slice(start, end).map(child => child.text).join("") });
+    start = end;
+  }
+  return result;
+}
+
 function fromNode(node: Node, path: string, context: ReadingContext, marks: NonNullable<JSONContent["marks"]> = []): JSONContent[] {
   const attrs = node.attributes ?? {};
   const allowed = new Set(["type", "id", "attributes", "body", "children", "value", "position", "source", ...(AST_FIELDS[node.type] ?? [])]);
@@ -479,7 +520,7 @@ function fromNode(node: Node, path: string, context: ReadingContext, marks: NonN
     if (node.id && node.type !== "heading") fail(path, `ID on ${node.type}`);
   };
   const children = () => blockGroups(content(node)).flatMap((group, index) => fromNode(group.node, `${path}.body[${index}]`, context));
-  const inline = () => content(node).flatMap((child, index) => fromNode(child, `${path}.children[${index}]`, context, marks)).map(child => child.type === "image" ? { ...child, type: "loomaInlineImage" } : child);
+  const inline = () => joinText(content(node).flatMap((child, index) => fromNode(child, `${path}.children[${index}]`, context, marks)).map(child => child.type === "image" ? { ...child, type: "loomaInlineImage" } : child));
   const wrap = (type: string, attributes?: Record<string, unknown>): JSONContent[] => [{ type, ...(attributes ? { attrs: attributes } : {}), ...(content(node).length ? { content: children() } : {}) }];
   if (node.type === "linkReference") {
     check();

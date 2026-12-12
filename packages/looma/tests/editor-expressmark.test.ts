@@ -26,6 +26,41 @@ it('refuses an attachment block with an executable navigation URL', () => {
 });
 
 describe("Expressive Markdown editor documents", () => {
+  it("joins adjacent text and soft breaks into the editor's saved text shape", () => {
+    const source = { type: "document" as const, version: 1 as const, body: [{ type: "paragraph" as const, children: [
+      { type: "text" as const, value: "First" }, { type: "softBreak" as const }, { type: "text" as const, value: "second" },
+      { type: "strong" as const, children: [{ type: "text" as const, value: "bold" }, { type: "softBreak" as const }, { type: "text" as const, value: "line" }] },
+      { type: "strong" as const, children: [{ type: "text" as const, value: " end" }] },
+      { type: "inlineMath" as const, value: "x" }, { type: "text" as const, value: "After" },
+    ] }] };
+    const before = structuredClone(source);
+    expect(expressmarkToEditorDocument(source)).toEqual({ type: "doc", content: [{ type: "paragraph", content: [
+      { type: "text", text: "First\nsecond" }, { type: "text", text: "bold\nline end", marks: [{ type: "bold" }] },
+      { type: "text", text: "x", marks: [{ type: "loomaMath" }] }, { type: "text", text: "After" },
+    ] }] });
+    expect(source).toEqual(before);
+  });
+
+  it("keeps different link attributes and hard breaks separate while joining matching text", () => {
+    const link = (url: string, value: string) => ({ type: "link" as const, url, children: [{ type: "text" as const, value }] });
+    const restored = expressmarkToEditorDocument({ type: "document", version: 1, body: [{ type: "paragraph", children: [
+      link("./first.md", "One"), link("./first.md", " two"), link("./second.md", "Three"), { type: "break" },
+      { type: "text", value: "Last" }, { type: "text", value: " line" },
+    ] }] });
+    expect(restored).toEqual({ type: "doc", content: [{ type: "paragraph", content: [
+      { type: "text", text: "One two", marks: [{ type: "link", attrs: { href: "./first.md" } }] },
+      { type: "text", text: "Three", marks: [{ type: "link", attrs: { href: "./second.md" } }] },
+      { type: "hardBreak" }, { type: "text", text: "Last line" },
+    ] }] });
+  });
+
+  it.each(["\nend", "end\n"])("preserves literal boundary newlines beside formatted text in a list: %j", text => {
+    const document = { type: "doc", content: [{ type: "bulletList", content: [{ type: "listItem", content: [
+      { type: "paragraph", content: [{ type: "text", text: "Label:", marks: [{ type: "bold" }] }, { type: "text", text }] },
+    ] }] }] };
+    expect(markdownToEditorDocument(editorDocumentToMarkdown(document))).toEqual(document);
+  });
+
   it.each(["left", "center", "right", "justify"])("preserves explicit heading alignment %s through portable Markdown", align => {
     const document = { type: "doc", content: [{ type: "heading", attrs: { level: 2, align }, content: [{ type: "text", text: "Aligned heading" }] }] };
     const ast = editorDocumentToExpressmark(document);

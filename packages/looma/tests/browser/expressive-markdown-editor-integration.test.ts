@@ -8,6 +8,37 @@ import { describe, it } from "vitest";
 import { root, bundle, open } from "../renderers/browser-driver";
 
 describe("Expressive Markdown editor integration", () => {
+  it("keeps formatted math while editing surrounding prose on a phone", async () => {
+    const path = await bundle("expressmark-formatted-math", `
+      import { createScene, sceneNode } from "@looma-test/scene";
+      import { editorBrowserTarget } from "../../tests/editor-browser-target.ts";
+      import { markdownToEditorDocument, editorDocumentToMarkdown } from "@threadlabs/looma/editor/expressmark";
+      editorBrowserTarget().then(LoomaEditor => {
+        const content = markdownToEditorDocument('**Before $x$ after**.\\n\\n*Another $y$ row*.');
+        createScene({ render: () => sceneNode(LoomaEditor, { content, editable: true, onChange: event => {
+          window.saved = event.detail.content;
+          window.markdown = editorDocumentToMarkdown(event.detail.content);
+        } }) }).mount("#app");
+      });
+    `);
+    const page = await open(path, '<div id="app"></div>', [join(root, "tokens.css")], { viewport: { width: 375, height: 812 } });
+    const writing = page.locator('[contenteditable="true"]');
+    await writing.locator("strong code[data-looma-math]").waitFor();
+    assert.equal(await writing.locator("strong code[data-looma-math]").textContent(), "x");
+    assert.equal(await writing.locator("em code[data-looma-math]").textContent(), "y");
+    await writing.locator("p").first().click();
+    await page.keyboard.press("End");
+    await page.keyboard.type(" Updated.");
+    await expect.poll(() => page.evaluate(() => (window as any).markdown)).toContain("Updated.");
+    const markdown = await page.evaluate(() => (window as any).markdown);
+    assert.ok(markdown.includes("**Before $x$ after**"));
+    assert.ok(markdown.includes("*Another $y$ row*"));
+    const saved = await page.evaluate(() => (window as any).saved);
+    const formula = saved.content[0].content.find((node: { text?: string }) => node.text === "x");
+    assert.deepEqual(formula.marks.map((mark: { type: string }) => mark.type), ["bold", "loomaMath"]);
+    await page.close();
+  });
+
   it("keeps heading picture choices and edits their description through the image toolbar", async () => {
     const path = await bundle("expressmark-heading-picture", `
       import { createScene, sceneNode } from "@looma-test/scene";

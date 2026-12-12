@@ -64,7 +64,9 @@ export function pastedMathHtml(html: string): string {
 export const LoomaMath = Mark.create({
   name: "loomaMath",
   code: true,
-  excludes: "_",
+  // Math is literal notation but may retain surrounding emphasis and links.
+  // Plain code and math still represent mutually exclusive interpretations.
+  excludes: "code",
   exitable: true,
 
   parseHTML() {
