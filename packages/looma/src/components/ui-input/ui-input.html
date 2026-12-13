@@ -213,6 +213,19 @@
       cursor: not-allowed;
     }
 
+    /* File states belong to the chooser action; the filename stays unframed. */
+    :host[type="file"]:is(:focus-visible, :disabled) {
+      background: transparent;
+      box-shadow: none;
+    }
+    :host[type="file"]:focus-visible::file-selector-button {
+      outline: var(--ui-focus-width) solid var(--ui-focus-ring);
+      outline-offset: calc(-1 * var(--ui-focus-width));
+    }
+    :host[type="file"]:is([aria-invalid="true"], :user-invalid)::file-selector-button {
+      border-color: var(--ui-input-invalid-border, var(--_ui-default-input-invalid-border, var(--ui-field-danger, var(--ui-danger-solid))));
+    }
+
     /* Forced colors drop box shadows, so the focus ring becomes an outline. */
     @media (forced-colors: active) {
       :host:focus-visible {

@@ -86,6 +86,19 @@ for (const adapter of ["html", "converted"] as const) {
       expect(getComputedStyle(input).borderTopWidth).toBe("0px");
       expect(getComputedStyle(input).paddingInlineStart).toBe("0px");
       expect(file.scrollWidth).toBeLessThanOrEqual(file.clientWidth + 1);
+      help!.focus(); await userEvent.keyboard("{Tab}");
+      await vi.waitFor(() => expect(document.activeElement).toBe(input));
+      expect(getComputedStyle(input).boxShadow).toBe("none");
+      expect(getComputedStyle(input, "::file-selector-button").outlineStyle).toBe("solid");
+      const normalBorder = getComputedStyle(input, "::file-selector-button").borderTopColor;
+      input.setAttribute("aria-invalid", "true");
+      expect(getComputedStyle(input, "::file-selector-button").borderTopColor).not.toBe(normalBorder);
+      input.removeAttribute("aria-invalid");
+      input.disabled = true;
+      expect(getComputedStyle(input).backgroundColor).toBe("rgba(0, 0, 0, 0)");
+      expect(getComputedStyle(input).boxShadow).toBe("none");
+      input.disabled = false;
+
       if (process.env.LOOMA_CAPTURE_ARTIFACTS) await page.screenshot({ element: fixture, path: `../../../.context/section-controls-${adapter}-${width}.png` });
       scene?.unmount(); scene = undefined; await settle(); fixture.remove();
     }
