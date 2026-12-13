@@ -1,4 +1,4 @@
-<link rel="component" href="../ui-card/ui-card.html">
+<link rel="component" href="../ui-stack/ui-stack.html">
 <link rel="component" href="../ui-input/ui-input.html">
 <link rel="component" href="../ui-text/ui-text.html">
 <link rel="component" href="../ui-list/ui-list.html">
@@ -38,8 +38,8 @@
       A rejected proposal leaves the previous selection intact.
     </event>
   </defs>
-  <ui-card padding="sm" role="group" from:aria-label="$label" from:tone="{ true: 'accent', false: 'neutral' }[concat($dragging)]">
-    <ui-text weight="semibold">{$label}</ui-text>
+  <ui-stack gap="s" role="group" from:aria-label="$label">
+    <ui-text weight="semibold" from:tone="{ true: 'accent', false: 'primary' }[concat($dragging)]">{$label}</ui-text>
     <ui-text tone="secondary" from:hidden="not $enhanced"><slot>Drop files here, or choose files below.</slot></ui-text>
     <ui-input
       data-file-control
@@ -75,5 +75,5 @@
     </ui-list>
     <ui-text tone="danger" role="alert" from:hidden="$error = ''">{$error}</ui-text>
     <slot name="footer"></slot>
-  </ui-card>
+  </ui-stack>
 </template>

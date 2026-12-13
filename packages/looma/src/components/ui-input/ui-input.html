@@ -120,6 +120,15 @@
       }
     }
 
+    /* File selection is an action with a filename, not a text field around another button. */
+    :host[type="file"] {
+      padding: 0 !important;
+      padding-inline-start: 0 !important;
+      border: 0;
+      background: transparent;
+      box-shadow: none;
+    }
+
     /* The native file action uses the outline button palette. The input still owns pointer and keyboard activation. */
     :host[type="file"]::file-selector-button {
       appearance: none;

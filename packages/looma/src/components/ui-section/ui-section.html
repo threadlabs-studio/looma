@@ -11,6 +11,7 @@
   <template $match>
     <fieldset $when="$variant = 'fieldset'">
       <legend class="legend" from:hidden="not $heading"><h2 class="heading">{$heading}</h2></legend>
+      <span class="corner"><slot name="corner"></slot></span>
       <span class="content">
         <span class="head">
           <span class="copy"><span class="description"><slot name="description"></slot></span></span>
@@ -20,6 +21,7 @@
       </span>
     </fieldset>
     <section $else>
+      <span class="corner"><slot name="corner"></slot></span>
       <span class="head">
         <span class="copy">
           <h2 class="heading" from:hidden="not $heading">{$heading}</h2>
@@ -34,6 +36,7 @@
     /* A part of a view: a heading, an optional line under it, actions for the whole section at its
        end, and the content. Sections space themselves out through the Stack around them. */
     :host {
+      position: relative;
       display: flex !important;
       flex-direction: column !important;
       gap: var(--ui-space-4) !important;
@@ -155,6 +158,30 @@
       gap: var(--ui-space-2) !important;
     }
 
+    /* A compact accessory belongs to the containing section, outside the wrapping action row. */
+    .corner {
+      position: absolute;
+      inset-block-start: var(--ui-space-1);
+      inset-inline-end: var(--ui-space-2);
+      display: inline-flex !important;
+    }
+
+    :host([variant="fieldset"]) .corner {
+      /* Native fieldsets position absolute children below the legend. Lift the accessory
+       * into that heading band, leaving the first content line completely available. */
+      inset-block-start: calc(-1 * var(--ui-font-size-lg) * var(--ui-line-height-tight));
+      border-radius: var(--ui-radius-round);
+      background: var(--ui-surface-raised);
+    }
+
+    :host:has(.corner:not(:empty)) .legend {
+      max-inline-size: calc(100% - var(--ui-control-size-sm));
+    }
+
+    :host:not([variant="fieldset"]):has(.corner:not(:empty)) .copy {
+      padding-inline-end: var(--ui-control-size-sm) !important;
+    }
+
     .body {
       display: flex !important;
       flex-direction: column !important;
@@ -163,7 +190,8 @@
     }
 
     .description:empty,
-    .actions:empty {
+    .actions:empty,
+    .corner:empty {
       display: none !important;
     }
 

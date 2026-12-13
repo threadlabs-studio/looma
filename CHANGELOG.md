@@ -2,6 +2,9 @@
 
 ## Next release
 
+- Align plain disclosure titles and content with their container; add an optional tinted panel variant with a single closed divider.
+- Anchor compact section accessories in a shared corner slot and keep native file selection free of nested card and input frames.
+
 - Preserve surrounding bold and italic formatting when saving inline math, and keep literal boundary newlines beside formatted text in portable documents. Requires expressmark >=0.7.1, which also preserves literal dollars in formatted code.
 
 - Combine adjacent imported text with matching formatting into the editor's saved shape, retaining every character and line break without redundant text nodes.
