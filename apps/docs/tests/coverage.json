@@ -947,6 +947,11 @@
           "id": "03-named-group",
           "title": "Named group and rich summary",
           "behavior": false
+        },
+        {
+          "id": "04-panel",
+          "title": "Optional panel surface",
+          "behavior": false
         }
       ]
     },
@@ -1756,6 +1761,11 @@
         {
           "id": "03-fieldset",
           "title": "Connected headings",
+          "behavior": false
+        },
+        {
+          "id": "04-corner",
+          "title": "Corner help",
           "behavior": false
         }
       ]
