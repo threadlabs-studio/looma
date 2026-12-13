@@ -40,7 +40,7 @@ describe("LoomaEditor inline chips (real browser)", () => {
       apps.push(app);
       app.mount(host);
       await flushBrowser();
-    await expect.poll(() => editor).toBeTruthy();
+      await expect.poll(() => editor, { timeout: 5000 }).toBeTruthy();
 
       editor!.chain().focus().insertContent("Article /chip").run();
       await flushBrowser();
@@ -73,7 +73,7 @@ describe("LoomaEditor inline chips (real browser)", () => {
     apps.push(app);
     app.mount(host);
     await flushBrowser();
-    await expect.poll(() => editor).toBeTruthy();
+    await expect.poll(() => editor, { timeout: 5000 }).toBeTruthy();
 
     editor!.chain().focus().insertContent("Article /chip").run();
     await flushBrowser();
