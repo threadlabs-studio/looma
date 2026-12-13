@@ -1,0 +1,13 @@
+<!--
+title: Corner help
+description: A compact circular ghost action stays anchored to the section, without creating an extra row or reducing the first content line.
+-->
+<ui-section variant="fieldset" heading="Attachments">
+  <ui-icon-button slot="corner" id="attachment-help" label="Help with attachments" variant="ghost" tone="neutral" size="sm" round>
+    <ui-icon name="circle-help"></ui-icon>
+  </ui-icon-button>
+  <ui-file-input label="Files">Choose files or drop them here.</ui-file-input>
+</ui-section>
+<ui-popover for="attachment-help" placement="bottom-end" size="sm">
+  <ui-text>The files you select remain available until you save or clear the form.</ui-text>
+</ui-popover>

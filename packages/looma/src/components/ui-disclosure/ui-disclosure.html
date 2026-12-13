@@ -2,9 +2,10 @@
   <defs>
     <prop name="density" type="keyword" values="comfortable, compact" default="comfortable"
     >Compact reduces row spacing while keeping the shared UI text size.</prop>
-    <prop name="variant" type="keyword" values="plain, navigation" default="plain"
+    <prop name="variant" type="keyword" values="plain, panel, navigation" default="plain"
     >Navigation shares icon columns, spacing, type, hover, and corners with Nav Item, while keeping expanded sections neutral: opening content is not route
-      selection. Plain retains the standard disclosure treatment.</prop>
+      selection. Plain aligns the trigger and content with their container. Panel opts into an inset trigger and tinted content with an expanded
+      separator.</prop>
     <prop name="requiredOpen" type="boolean" default="false"
     >In a named exclusive group, keeps at least one member open. Clicking the last open trigger does not close it; opening another member transfers the open
       state.</prop>
@@ -48,7 +49,7 @@
       <button class="trigger" type="button" $ref="trigger" from:aria-controls="$contentId" from:aria-expanded="$internalOpen" from:disabled="$disabled">
         <span class="leading"><slot name="leading"></slot></span>
         <span class="summary"><slot name="summary">{$summary}</slot></span>
-        <span class="indicator" aria-hidden="true"><slot name="indicator"><span class="chevron"></span></slot></span>
+        <span class="indicator" aria-hidden="true"><span class="indicator-glyph"><slot name="indicator"><span class="chevron"></span></slot></span></span>
       </button>
     </div>
     <div class="panel" $ref="panel" from:id="$contentId"><div class="panel-inner"><slot></slot></div></div>
@@ -63,13 +64,13 @@
 
       --_trigger-min-block-size: var(--ui-control-size);
       --_trigger-padding-block: var(--ui-space-2);
-      --_trigger-padding-inline: var(--ui-space-3);
+      --_trigger-padding-inline: 0px;
     }
 
     :host([density="compact"]) {
       --_trigger-min-block-size: var(--ui-control-size-sm);
       --_trigger-padding-block: var(--ui-space-1);
-      --_trigger-padding-inline: var(--ui-space-2);
+      --_trigger-padding-inline: 0px;
     }
 
     /* An accordion row, not a field: no enclosing box, just a divider, so it never reads as a
@@ -83,6 +84,7 @@
     }
 
     .trigger {
+      position: relative;
       display: flex !important;
       gap: var(--ui-space-3) !important;
       align-items: center !important;
@@ -114,6 +116,27 @@
       cursor: not-allowed;
     }
 
+    :host([variant="plain"]) {
+      overflow: visible;
+    }
+    :host([variant="plain"]) .trigger::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      /* Painted overflow gives the highlight room without changing alignment or scroll width. */
+      clip-path: inset(0 calc(-1 * var(--ui-space-2)));
+      pointer-events: none;
+    }
+    :host([variant="plain"]) .trigger:hover:not(:disabled)::before {
+      box-shadow: 0 0 0 var(--ui-space-2) color-mix(in srgb, currentColor 6%, transparent);
+    }
+    :host([variant="plain"]) .trigger:focus-visible {
+      box-shadow: none;
+      outline: var(--ui-focus-width) solid color-mix(in srgb, var(--ui-focus-ring) 45%, transparent);
+      outline-offset: var(--ui-space-1);
+    }
+
     .summary {
       flex: 1;
       min-inline-size: 0;
@@ -130,9 +153,17 @@
       display: none !important;
     }
     .indicator {
+      min-inline-size: 1.25em;
+      min-block-size: 1.25em;
+      overflow: clip;
+    }
+    .indicator-glyph {
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
       transition: transform var(--ui-motion-feedback) var(--ui-motion-feedback-ease);
     }
-    :host(:state(internalOpen)) .indicator {
+    :host(:state(internalOpen)) .indicator-glyph {
       transform: rotate(180deg);
     }
 
@@ -160,7 +191,7 @@
     .panel-inner {
       min-block-size: 0;
       overflow: hidden;
-      padding-inline: var(--ui-space-3) !important;
+      padding-inline: 0 !important;
     }
 
     :host(:state(internalOpen)) .panel {
@@ -168,6 +199,21 @@
     }
     :host(:state(internalOpen)) .panel-inner {
       padding-block: var(--ui-space-4) !important;
+    }
+
+    :host([variant="panel"]) {
+      --_trigger-padding-inline: var(--ui-space-3);
+    }
+    :host([variant="panel"][density="compact"]) {
+      --_trigger-padding-inline: var(--ui-space-2);
+    }
+    :host([variant="panel"]) .panel-inner {
+      padding-inline: var(--ui-space-3) !important;
+      background: var(--ui-surface-muted);
+      border-block-start: 0 solid var(--ui-border-divider);
+    }
+    :host([variant="panel"]:state(internalOpen)) .panel-inner {
+      border-block-start-width: var(--ui-border-width);
     }
 
     /* A bounded accordion owns one flexible body, so its trigger never scrolls away. The
@@ -225,9 +271,16 @@
     :host([variant="navigation"]:state(internalOpen)) .panel-inner {
       padding-block: 0 !important;
     }
+    :host([variant="navigation"]) .panel-inner {
+      padding-inline: var(--ui-space-3) !important;
+    }
     :host([variant="navigation"]) :is(.leading, .indicator) {
       inline-size: var(--ui-nav-icon-size);
       font-size: var(--ui-nav-icon-size);
+    }
+    :host([variant="navigation"]) .indicator {
+      min-inline-size: 0;
+      min-block-size: 0;
     }
     @media (pointer: coarse) {
       :host([variant="navigation"][density="compact"]) .trigger {
@@ -238,7 +291,7 @@
     @media (prefers-reduced-motion: reduce) {
       :host([fill]),
       .panel,
-      .indicator {
+      .indicator-glyph {
         transition: none;
       }
     }

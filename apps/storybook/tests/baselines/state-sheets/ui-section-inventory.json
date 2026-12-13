@@ -60,5 +60,10 @@
     "name": "Example: 03-fieldset",
     "props": {},
     "example": 2
+  },
+  {
+    "name": "Example: 04-corner",
+    "props": {},
+    "example": 3
   }
 ]

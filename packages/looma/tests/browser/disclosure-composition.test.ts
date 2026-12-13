@@ -230,7 +230,7 @@ it("keeps navigation disclosure children adjacent to their trigger", async () =>
       return {
         first: first.getBoundingClientRect().height,
         second: second.getBoundingClientRect().height,
-        indicatorAnimating: Boolean(second.querySelector(".indicator")?.getAnimations().length),
+        indicatorAnimating: Boolean(second.querySelector(".indicator-glyph")?.getAnimations().length),
         panelAnimating: Boolean(second.querySelector(".panel")?.getAnimations().length),
       };
     });
