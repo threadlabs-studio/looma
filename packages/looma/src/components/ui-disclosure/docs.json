@@ -1,4 +1,4 @@
 {
-  "description": "Progressively enhances a button/content pair into an accessible disclosure. The default plain variant aligns its title and content with the surrounding content edge. Choose panel for an inset title and a tinted content surface with a separator above it when expanded; a closed panel has only its single bottom divider. Navigation retains its separate row and child alignment.",
+  "description": "Progressively enhances a button/content pair into an accessible disclosure. The default plain variant aligns its title and content with the surrounding content edge. Its hover highlight adds half-ellipse caps whose top and bottom meet those aligned edges. Choose panel for an inset title and a tinted content surface with a separator above it when expanded; a closed panel has only its single bottom divider. Navigation retains its separate row and child alignment.",
   "group": "display"
 }
