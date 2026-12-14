@@ -3,6 +3,8 @@
   <defs>
     <prop name="current" type="boolean" default="false"
     >Marks the step as the view you are on: it is plain text with aria-current="page". Every other step holds a link.</prop>
+    <prop name="truncate" type="boolean" default="false"
+    >Lets this step shrink to the remaining inline space and ends its label with an ellipsis. Keep the full label available in the view.</prop>
   </defs>
   <li from:aria-current="{ true: 'page', false: null }[concat($current)]">
     <span class="separator" aria-hidden="true"><ui-icon name="chevron-right"></ui-icon></span>
@@ -16,11 +18,13 @@
       align-items: center !important;
       gap: var(--ui-space-2) !important;
       min-inline-size: 0;
+      flex-shrink: var(--_ui-breadcrumb-item-shrink, 1);
       margin: 0 !important;
     }
 
     .separator {
       display: inline-flex !important;
+      flex: none;
       color: var(--ui-text-muted);
       font-size: var(--ui-font-size-sm);
     }
@@ -52,6 +56,17 @@
     :host([current]) .content {
       color: var(--ui-text-primary);
       font-weight: var(--ui-font-medium);
+    }
+
+    :host([truncate]) {
+      flex-shrink: 1;
+    }
+
+    :host([truncate]) .content {
+      display: block !important;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     /* A component that sets its display still honours the hidden attribute on its root. */

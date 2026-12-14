@@ -19,6 +19,20 @@
     "example": 0
   },
   {
+    "name": "truncate: false",
+    "props": {
+      "truncate": false
+    },
+    "example": 0
+  },
+  {
+    "name": "truncate: true",
+    "props": {
+      "truncate": true
+    },
+    "example": 0
+  },
+  {
     "name": "Example: 01-default",
     "props": {},
     "example": 0

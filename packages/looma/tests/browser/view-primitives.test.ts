@@ -10,6 +10,43 @@ import { describe, it } from "vitest";
 import { root, bundle, open } from "../renderers/browser-driver";
 
 describe("View primitives", () => {
+  for (const adapter of ["HTML", "Converted"] as const) it(`keeps a compact breadcrumb on one line as its current label shrinks in ${adapter}`, async () => {
+    const title = "Documentation sources with a deliberately long folder name";
+    const path = await bundle(`compact-breadcrumb-${adapter}`, adapter === "HTML" ? `import "@looma-test/runtime";` : `
+      import { createScene, sceneNode } from "@looma-test/scene";
+      import { UiBreadcrumbs as Breadcrumbs, UiBreadcrumbItem as BreadcrumbItem } from "@looma-test/components";
+      createScene({render:()=>sceneNode(Breadcrumbs,{id:"compact",wrap:"nowrap"},()=>[
+        sceneNode(BreadcrumbItem,null,()=>sceneNode("a",{href:"#pages"},"Pages")),
+        sceneNode(BreadcrumbItem,null,()=>sceneNode("button",{type:"button"},"Ancestors")),
+        sceneNode(BreadcrumbItem,{current:true,truncate:true},()=>${JSON.stringify(title)})
+      ])}).mount("#app");
+    `);
+    const page = await open(path, adapter === "HTML" ? `<ui-breadcrumbs id="compact" wrap="nowrap"><ui-breadcrumb-item><a href="#pages">Pages</a></ui-breadcrumb-item><ui-breadcrumb-item><button type="button">Ancestors</button></ui-breadcrumb-item><ui-breadcrumb-item current truncate>${title}</ui-breadcrumb-item></ui-breadcrumbs>` : '<div id="app"></div>', [join(root,"tokens.css")]);
+    try {
+      await page.getByRole("link",{name:"Pages",exact:true}).waitFor();
+      for (const width of [640,375,280]) for (const dir of ["ltr","rtl"]) {
+        await page.setViewportSize({width,height:800});
+        await page.locator("html").evaluate((element,dir)=>element.setAttribute("dir",dir),dir);
+        const geometry = await page.locator("#compact").evaluate(trail=>{
+          const items=[...trail.querySelectorAll("li")].map(item=>item.getBoundingClientRect());
+          const label=trail.querySelector('li[aria-current="page"] .content')!;
+          return {centers:items.map(item=>item.top+item.height/2),overflow:trail.scrollWidth>trail.clientWidth,
+            labelWidth:label.clientWidth,labelOverflow:label.scrollWidth>label.clientWidth,ellipsis:getComputedStyle(label).textOverflow};
+        });
+        assert.ok(Math.max(...geometry.centers)-Math.min(...geometry.centers)<2,`${adapter}/${width}/${dir}: all breadcrumb segments stay on one line ${JSON.stringify(geometry)}`);
+        assert.equal(geometry.overflow,false,`${adapter}/${width}/${dir}: no inline overflow`);
+        assert.ok(geometry.labelWidth>0,`${adapter}/${width}/${dir}: current label remains visible`);
+        assert.equal(geometry.ellipsis,"ellipsis");
+        if(width<=375) assert.equal(geometry.labelOverflow,true,`${adapter}/${width}/${dir}: current label truncates`);
+      }
+      await expect.poll(()=>page.locator('li[aria-current="page"]').textContent().then(text=>text?.trim())).toBe(title);
+      await page.getByRole("link",{name:"Pages",exact:true}).focus();
+      await page.keyboard.press("Tab");
+      assert.equal(await page.getByRole("button",{name:"Ancestors",exact:true}).evaluate(element=>element===document.activeElement),true);
+      await page.screenshot({path:join(root,".test-build",`compact-breadcrumb-${adapter}.png`)});
+    } finally { await page.close(); }
+  });
+
   for (const adapter of ["HTML", "Converted"] as const) it(`joins a fieldset heading to its frame without crowding content in ${adapter}`, async () => {
     const path = await bundle(`fieldset-section-${adapter}`, adapter === "HTML" ? `import "@looma-test/runtime";` : `
       import { createScene, sceneNode } from "@looma-test/scene";

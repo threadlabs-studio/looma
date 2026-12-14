@@ -1,5 +1,5 @@
 {
-  "description": "One step in a Breadcrumbs trail: a link up to that place, or, with `current`, the view you are on (`aria-current=\"page\"`). An icon slotted in the link sits with its name. See [Breadcrumbs](/components/ui-breadcrumbs).",
+  "description": "One step in a Breadcrumbs trail: a link up to that place, or, with `current`, the view you are on (`aria-current=\"page\"`). An icon slotted in the link sits with its name. Use `truncate` for a plain-text label that should shrink with an ellipsis in a compact trail; its full text stays in the DOM. See [Breadcrumbs](/components/ui-breadcrumbs).",
   "navigationParent": "ui-breadcrumbs",
   "summary": "A link or current location in a breadcrumb trail."
 }
