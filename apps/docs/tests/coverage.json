@@ -237,6 +237,11 @@
           "id": "02-label",
           "title": "Named trail",
           "behavior": false
+        },
+        {
+          "id": "03-compact",
+          "title": "Compact trail",
+          "behavior": false
         }
       ]
     },
