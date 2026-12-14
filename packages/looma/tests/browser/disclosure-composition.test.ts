@@ -8,6 +8,42 @@ import { describe, it } from "vitest";
 import { root, bundle, open } from "../renderers/browser-driver";
 
 describe("Disclosure composition", () => {
+  it("adds half-ellipse hover caps starting at the aligned content edges", async () => {
+    const path = await bundle("disclosure-elliptical-caps", 'import "@looma-test/runtime";');
+    const page = await open(path, '<div id="cap-probe" style="padding:24px;background:white"><ui-disclosure id="caps" summary="Details and supporting information">Answer</ui-disclosure></div>', [join(root, "tokens.css")], { reducedMotion: "reduce" });
+    try {
+      for (const width of [320, 190]) for (const direction of ["ltr", "rtl"]) {
+        await page.locator("#cap-probe").evaluate((element, values) => {
+          element.style.width = `${values.width}px`;
+          element.setAttribute("dir", values.direction);
+        }, { width, direction });
+        const trigger = page.locator("#caps button");
+        const before = await trigger.boundingBox();
+        const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+        await trigger.hover();
+        assert.deepEqual(await trigger.boundingBox(), before, "hover keeps text and caret geometry fixed");
+        const frame = await page.locator("#cap-probe").boundingBox();
+        const image = await page.locator("#cap-probe").screenshot({ animations: "disabled" });
+        const pixels = await page.evaluate(async ({ base64, box, frame }) => {
+          const image = new Image(); image.src = `data:image/png;base64,${base64}`; await image.decode();
+          const canvas = document.createElement("canvas"); canvas.width = image.width; canvas.height = image.height;
+          const context = canvas.getContext("2d")!; context.drawImage(image, 0, 0);
+          const x = box.x - frame.x, y = box.y - frame.y, h = box.height, w = box.width;
+          const sample = (dx: number, dy: number) => Array.from(context.getImageData(Math.floor(x + dx), Math.floor(y + dy), 1, 1).data).slice(0, 3);
+          return {
+            corners: [sample(-6, 1), sample(w + 5, 1), sample(-6, h - 2), sample(w + 5, h - 2)],
+            caps: [sample(-4, h / 2), sample(w + 3, h / 2)],
+            outside: [sample(-10, h / 2), sample(w + 9, h / 2)],
+          };
+        }, { base64: image.toString("base64"), box: before!, frame: frame! });
+        for (const rgb of [...pixels.corners, ...pixels.outside]) assert.ok(rgb.every(channel => channel >= 253), `${width}/${direction}: no flat shoulder outside the aligned top/bottom edge: ${JSON.stringify(pixels)}`);
+        for (const rgb of pixels.caps) assert.ok(rgb.every(channel => channel < 250), `${width}/${direction}: each oval extends outside the edge at its middle`);
+        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), scrollWidth);
+        if (process.env.LOOMA_CAPTURE_ARTIFACTS) await page.locator("#cap-probe").screenshot({ path: join(root, `../../.context/disclosure-caps-${width}-${direction}.png`) });
+      }
+    } finally { await page.close(); }
+  });
+
   it("lets a disclosure receive focus at the start of its opening animation", async () => {
     const path = await bundle("html-disclosure-focus", `import "@looma-test/runtime";`);
     const page = await open(path, `
