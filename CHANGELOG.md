@@ -2,11 +2,12 @@
 
 ## Next release
 
-- Keep compact breadcrumb trails on one line with `wrap="nowrap"` and a shrinking, ellipsized `BreadcrumbItem truncate` label.
 - Start disclosure hover caps at the aligned content edges, with half-ellipse ends and no flat shoulders.
 
 - Align plain disclosure titles and content with their container; add an optional tinted panel variant with a single closed divider.
 - Anchor compact section accessories in a shared corner slot and keep native file selection free of nested card and input frames.
+
+- Keep compact breadcrumb trails on one line with `wrap="nowrap"` and a shrinking, ellipsized `BreadcrumbItem truncate` label.
 
 - Preserve surrounding bold and italic formatting when saving inline math, and keep literal boundary newlines beside formatted text in portable documents. Requires expressmark >=0.7.1, which also preserves literal dollars in formatted code.
 
