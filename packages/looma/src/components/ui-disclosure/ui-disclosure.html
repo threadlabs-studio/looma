@@ -119,16 +119,24 @@
     :host([variant="plain"]) {
       overflow: visible;
     }
+    :host([variant="plain"]) .trigger {
+      isolation: isolate;
+    }
+    :host([variant="plain"]) .trigger:hover:not(:disabled) {
+      background: transparent;
+    }
     :host([variant="plain"]) .trigger::before {
       content: "";
       position: absolute;
       inset: 0;
-      border-radius: inherit;
-      /* Painted overflow gives the highlight room without changing alignment or scroll width. */
-      clip-path: inset(0 calc(-1 * var(--ui-space-2)));
+      z-index: -1;
+      /* Each half-ellipse meets the aligned edge at the top and bottom. Painted
+       * overflow extends only the highlight, keeping layout and scroll width fixed. */
+      clip-path: inset(0 calc(-1 * var(--ui-space-2)) round var(--ui-space-2) / 50%);
       pointer-events: none;
     }
     :host([variant="plain"]) .trigger:hover:not(:disabled)::before {
+      background: color-mix(in srgb, currentColor 6%, transparent);
       box-shadow: 0 0 0 var(--ui-space-2) color-mix(in srgb, currentColor 6%, transparent);
     }
     :host([variant="plain"]) .trigger:focus-visible {

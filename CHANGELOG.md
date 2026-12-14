@@ -2,6 +2,8 @@
 
 ## Next release
 
+- Start disclosure hover caps at the aligned content edges, with half-ellipse ends and no flat shoulders.
+
 - Align plain disclosure titles and content with their container; add an optional tinted panel variant with a single closed divider.
 - Anchor compact section accessories in a shared corner slot and keep native file selection free of nested card and input frames.
 
